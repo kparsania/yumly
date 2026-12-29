@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:yumly/core/route/screenNames.dart';
 import 'package:yumly/core/utils/Colors.dart';
 import 'package:yumly/core/utils/Fonts.dart';
 import 'package:yumly/core/widgets/CustomText.dart';
+import 'package:yumly/features/auth/presentation/providers/auth_session_provider.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final phone = ref.watch(authSessionProvider).phone;
+    final name = ref.watch(authSessionProvider).name;
     return Scaffold(
       backgroundColor: const Color(0xFFF3F4F6),
       appBar: AppBar(
@@ -57,13 +61,15 @@ class ProfileScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       CustomText(
-                        'Yumly User',
+                        (name != null && name.isNotEmpty) ? name : 'Yumly User',
                         fontSize: 16.sp,
                         fontWeight: Fonts.bold,
                       ),
                       SizedBox(height: 4.h),
                       CustomText(
-                        'yumly.user@email.com',
+                        (phone != null && phone.isNotEmpty)
+                            ? phone
+                            : 'yumly.user@email.com',
                         fontSize: 13.sp,
                         color: AppColors.textSecondary,
                       ),
@@ -99,11 +105,43 @@ class ProfileScreen extends StatelessWidget {
             icon: Icons.logout,
             label: 'Log out',
             color: AppColors.red,
-            onTap: () => context.go(ScreenNames.LOGIN),
+            onTap: () => _confirmLogout(context, ref),
           ),
         ],
       ),
     );
+  }
+
+  /// Asks for confirmation and logs out only if the user agrees.
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.white,
+        title: CustomText('Log out', fontWeight: Fonts.bold, fontSize: 18.sp),
+        content: CustomText('Are you sure you want to log out?', fontSize: 14.sp),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: CustomText('Cancel', color: AppColors.textSecondary),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: CustomText(
+              'Log out',
+              color: AppColors.red,
+              fontWeight: Fonts.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+    if (shouldLogout != true) return;
+
+    await ref.read(authSessionProvider).logout();
+    if (context.mounted) {
+      context.go(ScreenNames.LOGIN);
+    }
   }
 }
 

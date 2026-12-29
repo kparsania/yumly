@@ -7,6 +7,8 @@ import '../../../../core/utils/Images.dart';
 import '../../../../core/route/screenNames.dart';
 import '../../../../core/widgets/CustomButton.dart';
 import '../../../../core/widgets/CustomTextField.dart';
+import '../../data/signup_repository.dart';
+import '../providers/auth_session_provider.dart';
 import '../providers/signup_provider.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
@@ -31,7 +33,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: SingleChildScrollView(
               child: Column(
-                // mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Image.asset(Images.logo, height: 70, width: 90),
@@ -95,16 +96,30 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Login Button
                   AppButton(
-                    label: 'Login',
-                    onPressed: () {
+                    label: 'Sign up',
+                    onPressed: () async {
                       final isValid = formNotifier.validateForm();
-                      if (isValid) {
-                        // Proceed with login logic
-                        // debugPrint(
-                        //   'Login: ${form.number} / ${form.password}',
-                        // );
+                      if (!isValid) return;
+
+                      final session = ref.read(authSessionProvider);
+                      final result = await SignUpRepository().signUp(
+                        phone: form.number,
+                        name: form.name,
+                        password: form.password,
+                      );
+                      if (!context.mounted) return;
+
+                      switch (result) {
+                        case SignUpResult.success:
+                          await session.login(phone: form.number);
+                          if (context.mounted) {
+                            context.go(ScreenNames.BOTTOM_TABS);
+                          }
+                        case SignUpResult.alreadyRegistered:
+                          formNotifier.showNumberError(
+                            'Number already registered. Please sign in',
+                          );
                       }
                     },
                   ),
@@ -121,7 +136,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => context.go(ScreenNames.SIGN_UP),
+                        onTap: () => context.go(ScreenNames.LOGIN),
                         child: const Text(
                           " Sign In",
                           style: TextStyle(color: Colors.blue),

@@ -7,6 +7,7 @@ import 'core/utils/Colors.dart';
 import 'core/utils/Globals.dart';
 
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   await ScreenUtil.ensureScreenSize();
   runApp(const ProviderScope(child: MyApp()));
 }

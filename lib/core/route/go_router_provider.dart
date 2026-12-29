@@ -13,6 +13,7 @@ import 'package:yumly/features/tabs/screens/dashboard_screen.dart';
 import 'package:yumly/features/tabs/screens/dineout_screen.dart';
 import 'package:yumly/features/tabs/screens/favourites_screen.dart';
 import 'package:yumly/features/tabs/screens/reorder_screen.dart';
+import '../../features/auth/presentation/providers/auth_session_provider.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/signup_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
@@ -22,8 +23,33 @@ import '../../features/products/screens/categories_screen.dart';
 import '../../features/products/screens/restaurant_detail_screen.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
+  final session = ref.read(authSessionProvider);
+
   return GoRouter(
     initialLocation: ScreenNames.SPLASH,
+    refreshListenable: session,
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      final isSplash = location == ScreenNames.SPLASH;
+      final isAuthRoute =
+          location == ScreenNames.LOGIN || location == ScreenNames.SIGN_UP;
+
+      if (!session.isReady) {
+        return isSplash ? null : ScreenNames.SPLASH;
+      }
+
+      if (isSplash) return null;
+
+      if (!session.isLoggedIn && !isAuthRoute) {
+        return ScreenNames.LOGIN;
+      }
+
+      if (session.isLoggedIn && isAuthRoute) {
+        return ScreenNames.BOTTOM_TABS;
+      }
+
+      return null;
+    },
     routes: [
       GoRoute(
         path: ScreenNames.SPLASH,

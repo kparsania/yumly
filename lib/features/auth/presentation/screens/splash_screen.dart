@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/utils/Images.dart';
 import '../../../../core/route/screenNames.dart';
+import '../providers/auth_session_provider.dart';
 import '../providers/splash_provider.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -55,8 +56,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     await Future.delayed(const Duration(seconds: 1));
     ref.read(splashProvider.notifier).completeSplash();
+
+    final session = ref.read(authSessionProvider);
+    await session.restore();
+
     if (mounted) {
-      context.go(ScreenNames.LOGIN);
+      context.go(
+        session.isLoggedIn ? ScreenNames.BOTTOM_TABS : ScreenNames.LOGIN,
+      );
     }
   }
 
@@ -90,7 +97,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       ),
                     ),
                   )
-                : const SizedBox(width: 60); // spacing
+                : const SizedBox(width: 60);
           }),
         ),
       ),

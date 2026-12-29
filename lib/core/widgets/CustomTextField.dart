@@ -4,7 +4,8 @@ import 'package:yumly/core/utils/Fonts.dart';
 
 import '../utils/Colors.dart';
 
-class AppTextField extends StatelessWidget {
+/// Text field of the app. Password fields get a show/hide button.
+class AppTextField extends StatefulWidget {
   final String hintText;
   final IconData prefixIcon;
   final IconData? suffixIcon;
@@ -31,13 +32,49 @@ class AppTextField extends StatelessWidget {
   });
 
   @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  late bool _isTextHidden = widget.obscureText;
+
+  /// Shows or hides the typed password.
+  void _toggleTextVisibility() {
+    setState(() => _isTextHidden = !_isTextHidden);
+    widget.onSuffixTap?.call();
+  }
+
+  /// Builds the show/hide button for password fields, else the plain icon.
+  Widget? _buildSuffixIcon() {
+    if (widget.obscureText) {
+      return IconButton(
+        tooltip: _isTextHidden ? 'Show password' : 'Hide password',
+        onPressed: _toggleTextVisibility,
+        icon: Icon(
+          _isTextHidden
+              ? Icons.remove_red_eye_rounded
+              : Icons.visibility_off_rounded,
+          color: AppColors.textSecondary,
+        ),
+      );
+    }
+
+    if (widget.suffixIcon == null) return null;
+
+    return GestureDetector(
+      onTap: widget.onSuffixTap,
+      child: Icon(widget.suffixIcon, color: AppColors.textSecondary),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return TextField(
-      controller: controller,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      onChanged: onChanged,
-      maxLength: maxLength,
+      controller: widget.controller,
+      obscureText: _isTextHidden,
+      keyboardType: widget.keyboardType,
+      onChanged: widget.onChanged,
+      maxLength: widget.maxLength,
       style: TextStyle(
         fontSize: 16.sp,
         fontWeight: Fonts.regular,
@@ -54,8 +91,10 @@ class AppTextField extends StatelessWidget {
             return null; // Hides the counter
           },
       decoration: InputDecoration(
-        hintText: hintText,
-        errorText: errorText == "" ? null : errorText,
+        hintText: widget.hintText,
+        errorText: widget.errorText == "" ? null : widget.errorText,
+        errorMaxLines: 3,
+
         filled: true,
         fillColor: Colors.white,
         errorStyle: TextStyle(
@@ -74,13 +113,8 @@ class AppTextField extends StatelessWidget {
           vertical: 18,
           horizontal: 12,
         ),
-        prefixIcon: Icon(prefixIcon, color: AppColors.textSecondary),
-        suffixIcon: suffixIcon != null
-            ? GestureDetector(
-                onTap: onSuffixTap,
-                child: Icon(suffixIcon, color: AppColors.textSecondary),
-              )
-            : null,
+        prefixIcon: Icon(widget.prefixIcon, color: AppColors.textSecondary),
+        suffixIcon: _buildSuffixIcon(),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
           borderSide: BorderSide(color: AppColors.lightGrey),

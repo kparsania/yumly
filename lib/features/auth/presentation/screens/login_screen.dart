@@ -1,57 +1,3 @@
-// import 'package:flutter/material.dart';
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import '../providers/login_provider.dart';
-//
-// class LoginScreen extends ConsumerWidget {
-//   final emailController = TextEditingController();
-//   final passwordController = TextEditingController();
-//
-//   LoginScreen({super.key});
-//
-//   @override
-//   Widget build(BuildContext context, WidgetRef ref) {
-//     final state = ref.watch(authControllerProvider);
-//
-//     return Scaffold(
-//       appBar: AppBar(title: const Text('Login')),
-//       body: Padding(
-//         padding: const EdgeInsets.all(16),
-//         child: Column(
-//           children: [
-//             if (state.isLoggedIn)
-//               const Text("🎉 Logged In Successfully!", style: TextStyle(fontSize: 18)),
-//             TextField(
-//               controller: emailController,
-//               decoration: const InputDecoration(labelText: 'Email'),
-//             ),
-//             TextField(
-//               controller: passwordController,
-//               decoration: const InputDecoration(labelText: 'Password'),
-//               obscureText: true,
-//             ),
-//             const SizedBox(height: 12),
-//             if (state.error != null)
-//               Text(state.error!, style: const TextStyle(color: Colors.red)),
-//             ElevatedButton(
-//               onPressed: state.isLoading
-//                   ? null
-//                   : () {
-//                 ref.read(authControllerProvider.notifier).products(
-//                   emailController.text,
-//                   passwordController.text,
-//                 );
-//               },
-//               child: state.isLoading
-//                   ? const CircularProgressIndicator()
-//                   : const Text('Login'),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -63,6 +9,8 @@ import '../../../../core/route/screenNames.dart';
 import '../../../../core/utils/Colors.dart';
 import '../../../../core/widgets/CustomButton.dart';
 import '../../../../core/widgets/CustomTextField.dart';
+import '../../data/login_repository.dart';
+import '../providers/auth_session_provider.dart';
 import '../providers/login_provider.dart';
 
 class LoginScreen extends ConsumerWidget {
@@ -132,14 +80,33 @@ class LoginScreen extends ConsumerWidget {
                   ),
                   SizedBox(height: 24.h),
 
-                  // Login Button
                   AppButton(
                     label: 'Login',
-                    onPressed: () {
+                    onPressed: () async {
                       final isValid = formNotifier.validateForm();
-                        context.go(ScreenNames.BOTTOM_TABS);
-                      if (isValid) {
-                        debugPrint('Login: ${form.number} / ${form.password}');
+                      if (!isValid) return;
+
+                      final session = ref.read(authSessionProvider);
+                      final result = await AuthRepository().login(
+                        form.number,
+                        form.password,
+                      );
+                      if (!context.mounted) return;
+
+                      switch (result) {
+                        case LoginResult.success:
+                          await session.login(phone: form.number);
+                          if (context.mounted) {
+                            context.go(ScreenNames.BOTTOM_TABS);
+                          }
+                        case LoginResult.notRegistered:
+                          formNotifier.showErrors(
+                            numberError: 'No account found. Please sign up',
+                          );
+                        case LoginResult.wrongPassword:
+                          formNotifier.showErrors(
+                            passwordError: 'Incorrect password',
+                          );
                       }
                     },
                   ),

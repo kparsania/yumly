@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// autoDispose clears the typed values once the screen is closed.
 final signUpFormProvider =
-    StateNotifierProvider<SignUpFormNotifier, SignUpFormState>(
+    StateNotifierProvider.autoDispose<SignUpFormNotifier, SignUpFormState>(
       (ref) => SignUpFormNotifier(),
     );
 
@@ -66,6 +67,10 @@ class SignUpFormNotifier extends StateNotifier<SignUpFormState> {
 
   void updateConfirmPassword(String confirmPassword) {
     state = state.copyWith(confirmPassword: confirmPassword);
+  }
+
+  void showNumberError(String numberError) {
+    state = state.copyWith(numberError: numberError);
   }
 
   bool validateForm() {
