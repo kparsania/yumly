@@ -73,6 +73,13 @@ class SignUpFormNotifier extends StateNotifier<SignUpFormState> {
     state = state.copyWith(numberError: numberError);
   }
 
+  static const weakPasswordMessage =
+      'Password must be at least 6 characters, include 1 uppercase, 1 lowercase, 1 number, and 1 special character';
+
+  static bool isStrongPassword(String password) => RegExp(
+    r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$',
+  ).hasMatch(password.trim());
+
   bool validateForm() {
     final isNameEmpty = state.name.trim().isEmpty;
     final isNumberEmpty = state.number.trim().isEmpty;
@@ -96,9 +103,7 @@ class SignUpFormNotifier extends StateNotifier<SignUpFormState> {
 
     final isValidName = state.name.trim().isNotEmpty;
     final isValidNumber = RegExp(r'^\d{10}$').hasMatch(state.number.trim());
-    final isValidPassword = RegExp(
-      r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$',
-    ).hasMatch(state.password.trim());
+    final isValidPassword = isStrongPassword(state.password);
     final isValidConfirmPassword = state.password == state.confirmPassword;
 
     state = state.copyWith(
@@ -108,7 +113,7 @@ class SignUpFormNotifier extends StateNotifier<SignUpFormState> {
           : 'Please enter a valid 10-digit number',
       passwordError: isValidPassword
           ? null
-          : 'Password must be at least 6 characters, include 1 uppercase, 1 lowercase, 1 number, and 1 special character',
+          : weakPasswordMessage,
       confirmPasswordError: isValidConfirmPassword
           ? null
           : 'Confirm Password and Password must match',

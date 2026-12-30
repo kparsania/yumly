@@ -26,7 +26,7 @@ class LoginScreen extends ConsumerWidget {
         child: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,7 +40,7 @@ class LoginScreen extends ConsumerWidget {
                     ),
                   ),
 
-                  CustomText('Welcome Back,', fontSize: 28),
+                  CustomText('Welcome Back,', fontSize: 28.sp),
                   CustomText(
                     'Enter your details and products',
                     color: AppColors.textSecondary,
@@ -71,10 +71,13 @@ class LoginScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      CustomText(
-                        "Forgot Password?",
-                        textAlign: TextAlign.right,
-                        color: AppColors.textSecondary,
+                      GestureDetector(
+                        onTap: () => context.push(ScreenNames.FORGOT_PASSWORD),
+                        child: CustomText(
+                          "Forgot Password?",
+                          textAlign: TextAlign.right,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -123,7 +126,7 @@ class LoginScreen extends ConsumerWidget {
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => context.go(ScreenNames.SIGN_UP),
+                        onTap: () => context.push(ScreenNames.SIGN_UP),
                         child: const CustomText(" Sign up", color: Colors.blue),
                       ),
                     ],

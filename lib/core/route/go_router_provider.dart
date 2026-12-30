@@ -14,6 +14,7 @@ import 'package:yumly/features/tabs/screens/dineout_screen.dart';
 import 'package:yumly/features/tabs/screens/favourites_screen.dart';
 import 'package:yumly/features/tabs/screens/reorder_screen.dart';
 import '../../features/auth/presentation/providers/auth_session_provider.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/signup_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
@@ -32,7 +33,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final location = state.matchedLocation;
       final isSplash = location == ScreenNames.SPLASH;
       final isAuthRoute =
-          location == ScreenNames.LOGIN || location == ScreenNames.SIGN_UP;
+          location == ScreenNames.LOGIN ||
+          location == ScreenNames.SIGN_UP ||
+          location == ScreenNames.FORGOT_PASSWORD;
 
       if (!session.isReady) {
         return isSplash ? null : ScreenNames.SPLASH;
@@ -65,6 +68,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: ScreenNames.SIGN_UP,
         name: ScreenNames.SIGN_UP,
         builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: ScreenNames.FORGOT_PASSWORD,
+        name: ScreenNames.FORGOT_PASSWORD,
+        builder: (context, state) => const ForgotPasswordScreen(),
       ),
       GoRoute(
         path: ScreenNames.DASHBOARD,

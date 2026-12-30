@@ -15,4 +15,17 @@ class AuthRepository {
         ? LoginResult.success
         : LoginResult.wrongPassword;
   }
+
+  /// Returns false if the phone number is not registered.
+  Future<bool> resetPassword(String phone, String password) async {
+    final account = await AccountStore.find(phone);
+    if (account == null) return false;
+
+    await AccountStore.create(
+      phone: phone,
+      name: account['name'] as String,
+      password: password,
+    );
+    return true;
+  }
 }

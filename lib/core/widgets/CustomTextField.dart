@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yumly/core/utils/Fonts.dart';
 
@@ -73,6 +74,9 @@ class _AppTextFieldState extends State<AppTextField> {
       controller: widget.controller,
       obscureText: _isTextHidden,
       keyboardType: widget.keyboardType,
+      inputFormatters: widget.keyboardType == TextInputType.number
+          ? [FilteringTextInputFormatter.digitsOnly]
+          : null,
       onChanged: widget.onChanged,
       maxLength: widget.maxLength,
       style: TextStyle(
@@ -109,9 +113,9 @@ class _AppTextFieldState extends State<AppTextField> {
           fontFamily: Fonts.fontFamilyLexend,
         ),
         hintMaxLines: 2,
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 18,
-          horizontal: 12,
+        contentPadding: EdgeInsets.symmetric(
+          vertical: 18.h,
+          horizontal: 12.w,
         ),
         prefixIcon: Icon(widget.prefixIcon, color: AppColors.textSecondary),
         suffixIcon: _buildSuffixIcon(),
