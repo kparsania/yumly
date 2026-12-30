@@ -1,8 +1,17 @@
-// Handles actual SignUp API
+import 'account_store.dart';
+
+enum SignUpResult { success, alreadyRegistered }
 
 class SignUpRepository {
-  Future<bool> signUp(String email, String password) async {
-    await Future.delayed(Duration(seconds: 1));
-    return email == "test.dart@example.com" && password == "password123";
+  Future<SignUpResult> signUp({
+    required String phone,
+    required String name,
+    required String password,
+  }) async {
+    if (await AccountStore.find(phone) != null) {
+      return SignUpResult.alreadyRegistered;
+    }
+    await AccountStore.create(phone: phone, name: name, password: password);
+    return SignUpResult.success;
   }
 }

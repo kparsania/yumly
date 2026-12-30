@@ -1,22 +1,8 @@
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import '../../state/login_controller.dart';
-// import '../../data/login_repository.dart';
-//
-// // Repository Provider
-// final authRepositoryProvider = Provider<AuthRepository>((ref) {
-//   return AuthRepository();
-// });
-//
-// // StateNotifier Provider
-// final authControllerProvider =
-// StateNotifierProvider<AuthController, AuthState>((ref) {
-//   final repo = ref.read(authRepositoryProvider);
-//   return AuthController(repo);
-// });
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// autoDispose clears the typed values once the screen is closed.
 final loginFormProvider =
-    StateNotifierProvider<LoginFormNotifier, LoginFormState>(
+    StateNotifierProvider.autoDispose<LoginFormNotifier, LoginFormState>(
       (ref) => LoginFormNotifier(),
     );
 
@@ -62,6 +48,13 @@ class LoginFormNotifier extends StateNotifier<LoginFormState> {
     state = state.copyWith(
       password: password,
       passwordError: "",
+    );
+  }
+
+  void showErrors({String? numberError, String? passwordError}) {
+    state = state.copyWith(
+      numberError: numberError ?? '',
+      passwordError: passwordError ?? '',
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,8 @@ import '../../../../core/utils/Images.dart';
 import '../../../../core/route/screenNames.dart';
 import '../../../../core/widgets/CustomButton.dart';
 import '../../../../core/widgets/CustomTextField.dart';
+import '../../data/signup_repository.dart';
+import '../providers/auth_session_provider.dart';
 import '../providers/signup_provider.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
@@ -28,24 +31,23 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         child: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
             child: SingleChildScrollView(
               child: Column(
-                // mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Image.asset(Images.logo, height: 70, width: 90),
+                  Image.asset(Images.logo, height: 70.h, width: 90.w),
 
-                  Text('Welcome,', style: TextStyle(fontSize: 28)),
+                  Text('Welcome,', style: TextStyle(fontSize: 28.sp)),
                   Text(
                     'Enter your details to register',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 14.sp,
                       color: AppColors.textSecondary,
                     ),
                   ),
 
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
 
                   AppTextField(
                     hintText: 'Enter your Name',
@@ -53,7 +55,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     errorText: form.nameError,
                     onChanged: formNotifier.updateName,
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
                   AppTextField(
                     hintText: 'Enter Phone no',
                     prefixIcon: Icons.person,
@@ -63,7 +65,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     maxLength: 10,
                   ),
 
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
 
                   AppTextField(
                     hintText: 'Enter Your Password',
@@ -73,7 +75,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     onChanged: formNotifier.updatePassword,
                     obscureText: true,
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
                   AppTextField(
                     hintText: 'Enter Confirm Password',
                     errorText: form.confirmPasswordError,
@@ -82,33 +84,50 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     onChanged: formNotifier.updateConfirmPassword,
                     obscureText: true,
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text(
-                        "Forgot Password?",
-                        textAlign: TextAlign.right,
-                        style: TextStyle(color: AppColors.textSecondary),
+                      GestureDetector(
+                        onTap: () => context.push(ScreenNames.FORGOT_PASSWORD),
+                        child: Text(
+                          "Forgot Password?",
+                          textAlign: TextAlign.right,
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
 
-                  // Login Button
                   AppButton(
-                    label: 'Login',
-                    onPressed: () {
+                    label: 'Sign up',
+                    onPressed: () async {
                       final isValid = formNotifier.validateForm();
-                      if (isValid) {
-                        // Proceed with login logic
-                        // debugPrint(
-                        //   'Login: ${form.number} / ${form.password}',
-                        // );
+                      if (!isValid) return;
+
+                      final session = ref.read(authSessionProvider);
+                      final result = await SignUpRepository().signUp(
+                        phone: form.number,
+                        name: form.name,
+                        password: form.password,
+                      );
+                      if (!context.mounted) return;
+
+                      switch (result) {
+                        case SignUpResult.success:
+                          await session.login(phone: form.number);
+                          if (context.mounted) {
+                            context.go(ScreenNames.BOTTOM_TABS);
+                          }
+                        case SignUpResult.alreadyRegistered:
+                          formNotifier.showNumberError(
+                            'Number already registered. Please sign in',
+                          );
                       }
                     },
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -121,7 +140,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => context.go(ScreenNames.SIGN_UP),
+                        onTap: () => context.canPop()
+                            ? context.pop()
+                            : context.go(ScreenNames.LOGIN),
                         child: const Text(
                           " Sign In",
                           style: TextStyle(color: Colors.blue),

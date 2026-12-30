@@ -2,6 +2,7 @@ mixin ScreenNames {
   static const SPLASH = "/";
   static const LOGIN = "/products";
   static const SIGN_UP = "/signUp";
+  static const FORGOT_PASSWORD = "/forgotPassword";
   static const DASHBOARD = "/dashboard";
   static const CATEGORIES = "/categories";
   static const BOTTOM_TABS = '/bottomTabs';

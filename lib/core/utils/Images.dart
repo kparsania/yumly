@@ -111,6 +111,6 @@ mixin Images {
 
   /// Shown when a coupon is applied (short animated GIF).
   static const couponAppliedCelebration =
-      "${base_image_path}coupon_applied.gif";
+      "${base_json_path}coupon_applied.gif";
 
 }
